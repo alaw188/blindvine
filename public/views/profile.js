@@ -44,7 +44,7 @@ export function renderProfile({ state, refresh, signOut }) {
           maxlength: 60,
           required: true,
         }),
-        h('span', { class: 'hint' }, 'Changing this relabels your bottles, e.g. “Leo 1” becomes “Leon 1”.'),
+        h('span', { class: 'hint' }, 'Changing this relabels your bottles, e.g. “Sam 1” becomes “Samira 1”.'),
       ),
       error,
       h('button', { class: 'btn', type: 'submit', style: 'justify-self:start' }, 'Save name'),

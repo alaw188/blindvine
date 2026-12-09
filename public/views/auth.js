@@ -84,10 +84,10 @@ export function renderAuth({ state, nav }) {
               type: 'text',
               maxlength: 60,
               autocomplete: 'name',
-              placeholder: 'Leo',
+              placeholder: 'Sam',
               required: true,
             }),
-            h('span', { class: 'hint' }, 'This is how your bottles are labelled, e.g. “Leo 1”.'),
+            h('span', { class: 'hint' }, 'This is how your bottles are labelled, e.g. “Sam 1”.'),
           ),
         h(
           'label',
