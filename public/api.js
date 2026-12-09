@@ -24,25 +24,30 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-let source = null;
+let pollTimer = null;
+let lastRev = null;
 
-export function connectStream(onMessage) {
-  const token = getToken();
-  if (!token) return;
-  if (source) source.close();
-  source = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
-  source.onmessage = (event) => {
+export function startPolling(onChange, intervalMs = 4000) {
+  stopPolling();
+  const tick = async () => {
     try {
-      onMessage(JSON.parse(event.data));
-    } catch {
-      /* ignore malformed frames */
+      const { rev } = await api('/api/poll');
+      if (lastRev !== null && rev !== lastRev) onChange();
+      lastRev = rev;
+    } catch (err) {
+      if (err.status === 401) {
+        clearToken();
+        stopPolling();
+        onChange();
+      }
     }
   };
+  tick();
+  pollTimer = setInterval(tick, intervalMs);
 }
 
-export function disconnectStream() {
-  if (source) {
-    source.close();
-    source = null;
-  }
+export function stopPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+  lastRev = null;
 }

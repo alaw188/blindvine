@@ -1,4 +1,4 @@
-import { api, getToken, setToken, clearToken, connectStream, disconnectStream } from './api.js';
+import { api, getToken, setToken, clearToken, startPolling, stopPolling } from './api.js';
 import { h, toast } from './ui.js';
 import { renderLanding } from './views/landing.js';
 import { renderAuth } from './views/auth.js';
@@ -29,7 +29,7 @@ const state = {
   },
 };
 
-let streamConnected = false;
+let polling = false;
 let busy = false;
 let again = false;
 
@@ -72,8 +72,8 @@ async function signOut() {
     /* the session is going away regardless */
   }
   clearToken();
-  disconnectStream();
-  streamConnected = false;
+  stopPolling();
+  polling = false;
   state.user = null;
   state.lobby = null;
   state.room = null;
@@ -82,9 +82,8 @@ async function signOut() {
   nav('/');
 }
 
-function onStream(message) {
-  if (message.scope === 'ready') return;
-  if (message.scope === 'me') state.user = null;
+function onChange() {
+  state.user = null;
   render();
 }
 
@@ -165,13 +164,13 @@ async function buildView() {
         state.user = (await api('/api/me')).user;
       } catch {
         clearToken();
-        disconnectStream();
-        streamConnected = false;
+        stopPolling();
+        polling = false;
       }
     }
-    if (state.user && !streamConnected) {
-      connectStream(onStream);
-      streamConnected = true;
+    if (state.user && !polling) {
+      startPolling(onChange);
+      polling = true;
     }
   }
 
